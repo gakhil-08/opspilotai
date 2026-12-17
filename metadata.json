@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix CampusPilot AI",
+  "description": "The Unified Intelligence and Collaboration Platform for Modern Organizations on the Atlassian Ecosystem.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

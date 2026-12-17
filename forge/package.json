@@ -1,0 +1,19 @@
+{
+  "name": "campuspilot-forge-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Atlassian Forge resolvers and Rovo agent actions for Campus Pilot (Software & Business Teams).",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "tsx --test src/forgeBackend.test.ts"
+  },
+  "dependencies": {
+    "@forge/api": "^5.0.0",
+    "@forge/resolver": "^1.6.6"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}

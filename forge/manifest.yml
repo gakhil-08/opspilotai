@@ -1,0 +1,109 @@
+modules:
+  jira:issuePanel:
+    - key: campuspilot-issue-panel
+      resource: main
+      resolver:
+        function: campuspilot-resolver
+      title: CampusPilot AI
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:globalPage:
+    - key: campuspilot-workspace
+      resource: main
+      resolver:
+        function: campuspilot-resolver
+      title: CampusPilot AI Workspace
+  confluence:globalPage:
+    - key: campuspilot-confluence-hub
+      resource: main
+      resolver:
+        function: campuspilot-resolver
+      title: CampusPilot Knowledge & Briefs
+  bitbucket:repoPullRequestCard:
+    - key: campuspilot-bitbucket-pr-card
+      resource: main
+      resolver:
+        function: campuspilot-resolver
+      title: CampusPilot PR Readiness & ADRs
+  rovo:agent:
+    - key: campuspilot-rovo-agent
+      name: CampusPilot Cross-Team Agent
+      description: Unified Software & Business Teams agent grounding Jira, Confluence, Bitbucket PRs, Decision Memory, and Teamwork Graph with human confirmation guardrails.
+      prompt: >
+        You are CampusPilot AI, the single unified Atlassian Rovo Agent connecting
+        Software Teams (Engineering, DevOps, QA, Product) and Business Teams
+        (Sales, Legal, HR, Marketing, Finance, Customer Support). Cite exact Jira keys,
+        Bitbucket PR numbers, Confluence docs, ADRs, and Teamwork Graph paths, and always
+        require human confirmation before modifying tickets, deploying releases, or publishing briefs.
+      conversationStarters:
+        - Analyze Bitbucket PR #284 deployment readiness and linked Jira incidents
+        - Trace the Teamwork Graph path from JSM-418 to Legal or Sales SLAs
+        - Draft an Executive Business Brief for Confluence across Sales, Legal, HR, and Finance
+      actions:
+        - analyze-pr-readiness
+        - trace-teamwork-graph
+        - draft-business-brief
+  action:
+    - key: analyze-pr-readiness
+      name: Analyze Bitbucket PR & Deployment Readiness
+      function: campuspilot-resolver
+      actionVerb: GET
+      description: Evaluates diff risk checks, CI/canary gates, linked Jira incidents, ADRs, and suggested reviewers without auto-merging or deploying.
+      inputs:
+        prId:
+          title: Pull Request ID
+          type: string
+          required: false
+          description: Optional Bitbucket pull request ID or number (e.g. PR-284)
+    - key: trace-teamwork-graph
+      name: Trace Teamwork Graph Path
+      function: campuspilot-resolver
+      actionVerb: GET
+      description: Queries cross-team relationships linking people, Jira/JSM tickets, Bitbucket PRs, deployments, Confluence pages, ADRs, and Sales/Legal SLAs.
+      inputs:
+        focusTeam:
+          title: Team Lens
+          type: string
+          required: false
+          description: Team filter (all, software, business)
+        sourceNodeId:
+          title: Source Node ID
+          type: string
+          required: false
+          description: Optional starting graph node ID for dependency path tracing
+        targetNodeId:
+          title: Target Node ID
+          type: string
+          required: false
+          description: Optional destination graph node ID for shortest-path calculation
+    - key: draft-business-brief
+      name: Draft Executive Business Brief
+      function: campuspilot-resolver
+      actionVerb: CREATE
+      description: Prepares a Confluence-ready executive summary across Sales, Legal, HR, Marketing, Finance, and Customer Support awaiting human approval.
+      inputs:
+        teamFocus:
+          title: Team Focus
+          type: string
+          required: false
+          description: Target scope for the executive summary
+  function:
+    - key: campuspilot-resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: ../dist
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:confluence-content.summary
+    - read:confluence-content.all
+    - write:confluence-content
+    - search:confluence
+    - read:repository:bitbucket
+    - read:pullrequest:bitbucket
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/campuspilot-ai
